@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who’s Your Celeb Twin?</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://upload.wikimedia.org; media-src blob: mediastream:; connect-src https://cdn.jsdelivr.net https://en.wikipedia.org https://commons.wikimedia.org">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09050f;--panel:#1b1029;--purple:#7b3fe4;--gold:#e6c98a;--text:#f6f0ff;--dim:#bcaed3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(120% 60% at 50% 0,#3a1670,var(--bg) 70%) var(--bg);color:var(--text);font:400 16px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:430px;margin:auto;min-height:100%;padding:18px 20px;display:flex;flex-direction:column}
+.badge{align-self:center;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:4px 14px;font-size:13px;text-align:center}
+section{display:none;flex:1;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;padding:16px 0}
+section.on{display:flex;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:scale(.97)}}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;line-height:1.2}
+h1{font-size:clamp(30px,10vw,42px);color:var(--gold)}
+h2{font-size:22px}
+p{color:var(--dim)}
+.logo{width:210px;height:150px;position:relative}
+.logo i{position:absolute;top:10px;width:128px;height:128px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 34px #7b3fe4aa;animation:sway 4s ease-in-out infinite alternate}
+.logo i+i{right:0;border-color:var(--purple);animation-direction:alternate-reverse}
+.logo b{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:var(--gold)}
+@keyframes sway{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+button,.btn{width:100%;min-height:52px;border:1px solid var(--gold);border-radius:14px;background:transparent;color:var(--gold);font:700 16px Manrope,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.main{background:linear-gradient(135deg,#f3dfae,var(--gold) 55%,#c9a45c);color:#1b0b2e;border:0}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+label.ok{display:flex;gap:10px;text-align:left;font-size:14px;background:var(--panel);padding:12px;border-radius:12px}
+label.ok input{width:22px;height:22px;flex:none;accent-color:var(--purple)}
+.frame{width:min(100%,300px,42vh);aspect-ratio:3/4;border-radius:50% 50% 24px 24px/38% 38% 24px 24px;border:3px solid var(--gold);background:var(--panel);overflow:hidden;position:relative;display:grid;place-items:center;flex:none}
+.frame video,.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror{transform:scaleX(-1)}
+[hidden]{display:none!important}
+.file{position:relative}
+.file input{position:absolute;inset:0;opacity:0;width:100%}
+.scan::after{content:"";position:absolute;left:0;right:0;height:70px;background:linear-gradient(transparent,#e6c98a99,transparent);animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:-10%}to{top:88%}}
+.card{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:var(--panel);border:1px solid #ffffff1f;border-radius:16px;padding:12px;animation:in .5s ease both}
+.card.best{border:2px solid var(--gold);box-shadow:0 0 28px #7b3fe488;padding:18px}
+.card:nth-child(2){animation-delay:.15s}.card:nth-child(3){animation-delay:.3s}
+.pic{object-fit:cover;object-position:top;width:84px;height:110px;border-radius:10px;background:linear-gradient(#4a2787,#241238);flex:none;display:grid;place-items:center;font:800 24px Unbounded,sans-serif;color:var(--gold)}
+.card small{display:block;color:var(--dim)}.card a{color:var(--gold);font-size:11px}
+.mini{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="badge">Face look-alike game: not exact matching</div>
+
+<section id="welcome" class="on">
+  <div class="logo" aria-hidden="true"><i></i><i></i><b>★</b></div>
+  <h1>Who’s Your Celeb Twin?</h1>
+  <p>School fun day photo booth</p>
+  <label class="ok"><input type="checkbox" id="ok"><span>Teacher: this student wants to take part, and school and parent approval covers face analysis.</span></label>
+  <p id="load" role="status">Fetching celebrity photos…</p>
+  <details id="more" hidden><summary>Skipped names</summary><p id="skipped"></p></details>
+  <button class="main" id="start" disabled>START</button>
+</section>
+
+<section id="camera">
+  <h2>Strike your best pose</h2>
+  <div class="frame"><p id="hint">Face the light and look straight ahead</p><video id="video" class="mirror" playsinline muted hidden></video><img id="shot" alt="Your photo" hidden></div>
+  <p id="msg" role="status"></p>
+  <button class="main" id="open">Open camera</button>
+  <button class="main" id="snap" hidden>Take photo</button>
+  <label class="btn file" id="pickLabel">Use phone camera or gallery<input type="file" id="pick" accept="image/*" capture="user"></label>
+  <button class="main" id="go" hidden>Find my celeb twins</button>
+  <button id="del" hidden>Delete photo</button>
+  <button id="back">Back to start</button>
+</section>
+
+<section id="analyzing">
+  <div class="frame scan"><img id="scanImg" alt="Your photo"></div>
+  <h2>Rolling out the red carpet…</h2>
+  <p>Comparing face measurements on this device.</p>
+  <button class="del">Delete photo</button>
+</section>
+
+<section id="results">
+  <img class="mini" id="mini" alt="Your photo">
+  <h2>Your celeb twins</h2>
+  <p>For fun only. A computer’s guess, not proof that you look alike.</p>
+  <div id="list" style="width:100%;display:grid;gap:16px"></div>
+  <button class="main del">Delete photo and finish</button>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let stream=null,url=null,run=0;
+const P=`E:Huda El Mufti,Hana El Zahed,Asmaa Galal,Mayan El Sayed,Salma Abu Deif,Tara Emad,Amina Khalil,Yasmine Sabri,Gamila Awad,Rana Raees,Mai Omar,Mai Ezz Eldin,Amira Adeeb,Malak Zaher,Ahmed Malek,Essam Omar,Taha Desouky,Ahmed Dash,Nour El Nabawy,Khaled Anwar,Youssef Omar,Marwan Younis,Wegz,Marwan Pablo,Marwan Moussa,Afroto,Muslim,TUL8TE,Abyusif,Shahyn,Lege-Cy,Ziad Zaza,Ramy Sabry,Ahmed Saad,Amr Diab,Tamer Hosny,Yousef Joo,Abdelrahman El Desoky,El Daheeh,Ahmed Abu Zeid,Omar Hussein,Shady Srour
+A:Marwan Khoury,Noor Stars,Bessan Ismail,Ghaith Marwan,Anas Marwah,Asala Maleh,AboFlah,Omar Farooq,Ahmed Al Shugairi,Narins Beauty,Joe Hattab,Omar Family,Om Sayf,Saint Levant,Nassif Zeytoun,Aziz Maraka,Al Shami,Adham Nabulsi,Balqees Fathi,Carmen Soliman,Hamza Namira,Mohamed Ramadan>Mohamed Ramadan (actor),Tamer Ashour,Diana Karazon
+I:Zendaya,Tom Holland,Jenna Ortega,Millie Bobby Brown,Jacob Elordi,Timothée Chalamet,Florence Pugh,Sydney Sweeney,Anya Taylor-Joy,Emma Watson,Selena Gomez,Margot Robbie,Ryan Gosling,Robert Pattinson,Henry Cavill,Noah Schnapp,Finn Wolfhard,Sadie Sink,Billie Eilish,Olivia Rodrigo,Sabrina Carpenter,Dua Lipa,Ariana Grande,Justin Bieber,Miley Cyrus,Rihanna,Shakira,The Weeknd,Harry Styles,Jungkook,Lisa>Lisa (rapper),Jennie>Jennie (singer),Rosé>Rosé (singer),Taylor Swift,Bruno Mars,Doja Cat,MrBeast,Khaby Lame,Emma Chamberlain,Charli D'Amelio,Addison Rae,Kai Cenat,IShowSpeed,Logan Paul,KSI,Zach King,Bella Poarch
+S:Mohamed Salah,Cristiano Ronaldo,Lionel Messi,Kylian Mbappé,Erling Haaland,Jude Bellingham,Vinícius Júnior,Neymar,Lamine Yamal,Sadio Mané,Omar Marmoush,Carlos Alcaraz,Novak Djokovic,Rafael Nadal,Coco Gauff,Simone Biles,LeBron James,Stephen Curry
+C:Ahmed Zewail,Magdi Yacoub,Farouk El-Baz,Mostafa El-Sayed,Essam Heggy,Hayat Sindi,Omar M. Yaghi,Rachid Yazami,Albert Einstein,Stephen Hawking,Neil deGrasse Tyson,Marie Curie,Nikola Tesla,Isaac Newton,Charles Darwin,Jane Goodall,Katherine Johnson,Rosalind Franklin,Richard Feynman,Carl Sagan,Brian Cox>Brian Cox (physicist),Michio Kaku,Bill Nye`.split('\n').flatMap(l=>{const g=l[0];return l.slice(2).split(',').map(s=>{const[name,title]=s.split('>');return{g,name,title:title||name}})});
+const LABEL={E:'Egyptian celebrities',A:'Arab celebrities',I:'International stars',S:'Sports stars',C:'SCIENCE LEGENDS'};
+const JOBS=/actor|actress|singer|rapper|musician|songwriter|footballer|tennis|gymnast|basketball|player|youtuber|internet|media|streamer|presenter|influencer|content|entertainer|television|personality|comedian|filmmaker|illusionist|dancer|wrestler|blogger|vlogger|tiktok/i;
+const SCI=/physicist|chemist|scientist|astronom|astrophysic|biolog|surgeon|primatolog|mathematic|naturalist|geolog|polymath|communicator|inventor|engineer/i;
+const PLACE={E:/egypt/i,A:/egypt|palestin|jordan|syria|leban|iraq|saudi|emirat|kuwait|qatar|bahrain|oman|yemen|moroc|algeria|tunisia|libya|sudan/i};
+// A picture is used only if Wikipedia's own description fits the category.
+const fits=(p,d)=>(p.g==='C'?SCI:JOBS).test(d)&&(!PLACE[p.g]||PLACE[p.g].test(d));
+const chunks=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
+let celebs=[],job=0,why='';
+addEventListener('securitypolicyviolation',e=>why='blocked: '+e.blockedURI);
+const norm=s=>s.replace(/_/g,' ');
+async function api(host,q){
+  const r=await fetch('https://'+host+'/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',...q}));
+  if(!r.ok)throw Error(r.status);return(await r.json()).query;
+}
+const text=s=>new DOMParser().parseFromString(s||'','text/html').body.textContent.trim();
+const MODELS='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+// Face measurements stay in memory only and are never sent anywhere.
+async function faces(img){
+  const w=img.naturalWidth,hh=img.naturalHeight,k=Math.min(1,800/Math.max(w,hh)),c=document.createElement('canvas');
+  c.width=Math.round(w*k);c.height=Math.round(hh*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  try{return await faceapi.detectAllFaces(c).withFaceLandmarks().withFaceDescriptors()}
+  finally{c.width=c.height=0}
+}
+function load(src){const i=new Image();i.crossOrigin='anonymous';i.src=src;return i.decode().then(()=>i)}
+async function fetchCelebs(){
+  if(!/^(https?|file):$/.test(location.protocol)){$('load').textContent='This is a preview, which can’t load celebrity photos. Download this file, then open it in Chrome with Ctrl + O (Mac: Cmd + O).';return}
+  let step='1 (Wikipedia list)';
+  try{
+    step='0 (face model)';
+    const n=faceapi.nets;
+    await Promise.all([n.ssdMobilenetv1,n.faceLandmark68Net,n.faceRecognitionNet].map(m=>m.loadFromUri(MODELS)));
+    step='1 (Wikipedia list)';
+    for(const part of chunks(P,40)){
+      const w=await api('en.wikipedia.org',{titles:part.map(p=>p.title).join('|'),redirects:'1',prop:'pageimages|description',piprop:'name',pilicense:'free',pilimit:'50'});
+      const moved=new Map([...(w.normalized||[]),...(w.redirects||[])].map(m=>[m.from,m.to]));
+      const pages=new Map(w.pages.map(x=>[x.title,x]));
+      part.forEach(p=>{let t=p.title;for(let n=0;n<3&&moved.has(t);n++)t=moved.get(t);const x=pages.get(t)||{};
+        p.about=(x.description||'').replace(/\s*\(.*?\)/g,'');p.file=x.pageimage&&fits(p,p.about)?'File:'+norm(x.pageimage):null});
+    }
+    step='2 (Commons details)';
+    const info=new Map();
+    for(const part of chunks([...new Set(P.filter(p=>p.file).map(p=>p.file))],25)){
+      const c=await api('commons.wikimedia.org',{titles:part.join('|'),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'250'});
+      c.pages.forEach(x=>{const i=x.imageinfo&&x.imageinfo[0];if(i&&i.extmetadata&&i.extmetadata.LicenseShortName)info.set(x.title,i)});
+    }
+    const todo=P.filter(p=>info.has(p.file));
+    step='3 (pictures, '+todo.length+' found)';
+    for(let k=0;k<todo.length;k++){
+      await new Promise(r=>setTimeout(r,250));
+      await Promise.all(todo.slice(k,k+1).map(async p=>{
+        const i=info.get(p.file),m=i.extmetadata||{};
+        try{
+          const img=await load(i.thumburl);
+          celebs.push({...p,src:i.thumburl,page:i.descriptionurl,vector:await one(img),credit:(text(m.Artist&&m.Artist.value)||'See source')+', '+text(m.LicenseShortName&&m.LicenseShortName.value)});
+        }catch(e){why='image failed ('+e.name+')'}
+      }));
+      const failed=k+1-celebs.length;
+      $('load').textContent='Loaded '+celebs.length+', failed '+failed+', of '+todo.length+' pictures. Opened from '+location.protocol+'//';
+      if(!celebs.length&&failed>=8)break;
+    }
+  }catch(e){why=why||e.message}
+  const missed=P.filter(p=>!celebs.some(c=>c.name===p.name)).map(p=>p.name);
+  $('skipped').textContent=missed.join(', ');$('more').hidden=celebs.length<3;
+  $('load').textContent=celebs.length<3?'Couldn’t load celebrity photos. Version 3. Step '+step+'. Reason: '+(why||'too few pictures found')+'. Page opened from: '+location.protocol+'//'+location.host:celebs.length+' celebrities ready, '+missed.length+' skipped';
+  gate();
+}
+async function one(img){const f=await faces(img);if(f.length!==1)throw new DOMException('','NoSingleFace');return f[0].descriptor}
+const gate=()=>$('start').disabled=!($('ok').checked&&celebs.length>=3);
+function el(tag,t){const e=document.createElement(tag);e.textContent=t;return e}
+async function match(){
+  const mine=++job;if(!url)return;show('analyzing');
+  try{
+    const[img]=await Promise.all([load(url),new Promise(r=>setTimeout(r,1500))]);
+    if(mine!==job)return;
+    const found=await faces(img);
+    if(mine!==job)return;
+    if(found.length!==1){show('camera');$('msg').textContent=found.length?'More than one face found. Retake with one person.':'No clear face found. Retake in better light.';return}
+    const me=found[0].descriptor;
+    const ranked=celebs.map(c=>({c,s:-faceapi.euclideanDistance(c.vector,me)})).sort((a,b)=>b.s-a.s);
+    const top=[];
+    ranked.forEach(x=>{if(top.length<3&&!top.some(t=>t.c.g===x.c.g))top.push(x)});
+    ranked.forEach(x=>{if(top.length<3&&!top.includes(x))top.push(x)});
+    top.sort((a,b)=>b.s-a.s);
+    $('list').replaceChildren(...top.map(({c},i)=>{
+      const why='The computer placed this face among the closest to yours in our list.';
+      const d=el('div','');d.className='card'+(i?'':' best');
+      const pic=el('img','');pic.className='pic';pic.src=c.src;pic.crossOrigin='anonymous';pic.alt=c.name;
+      const info=el('div','');
+      const a=el('a','Photo: '+c.credit);a.href=c.page;a.target='_blank';a.rel='noopener noreferrer';
+      info.append(el('b',['Best Match','Second Match','Third Match'][i]),el('small',c.name),el('small',LABEL[c.g]),el('small',c.about),el('small',why),a);
+      d.append(pic,info);return d;
+    }));
+    show('results');
+  }catch(e){if(mine===job){show('camera');$('msg').textContent='That photo couldn’t be compared. Try another.'}}
+}
+
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+function stopCam(){run++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('video').hidden=true;$('snap').hidden=true}
+function clearPhoto(message){
+  stopCam();job++;$('list').replaceChildren();
+  if(url)URL.revokeObjectURL(url);url=null;
+  ['shot','scanImg','mini'].forEach(i=>$(i).removeAttribute('src'));
+  $('shot').hidden=$('go').hidden=$('del').hidden=true;
+  $('hint').hidden=$('open').hidden=$('pickLabel').hidden=false;
+  $('pick').value='';$('msg').textContent=message||'';
+}
+function usePhoto(blob){
+  clearPhoto();url=URL.createObjectURL(blob);
+  ['shot','scanImg','mini'].forEach(i=>$(i).src=url);
+  $('shot').hidden=$('go').hidden=$('del').hidden=false;
+  $('hint').hidden=$('open').hidden=$('pickLabel').hidden=true;
+}
+$('ok').onchange=gate;
+$('start').onclick=()=>show('camera');
+$('open').onclick=async()=>{
+  stopCam();const mine=run;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    if(mine!==run){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;$('video').srcObject=s;await $('video').play();
+    $('video').hidden=$('snap').hidden=false;$('open').hidden=true;$('msg').textContent='';
+  }catch(e){if(mine===run)$('msg').textContent='The live camera isn’t available here. Use the phone camera button below.'}
+};
+$('snap').onclick=()=>{
+  const v=$('video');if(!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+  const x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(v,0,0);
+  c.toBlob(b=>{if(b&&stream)usePhoto(b)},'image/jpeg',.9);
+};
+$('pick').onchange=e=>{const f=e.target.files[0];if(f&&f.type.startsWith('image/'))usePhoto(f)};
+$('shot').onerror=()=>{if(url)clearPhoto('That photo couldn’t be opened. Try another one.')};
+$('go').onclick=match;
+$('del').onclick=()=>clearPhoto('Photo deleted.');
+document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{clearPhoto('Photo deleted.');reset()});
+function reset(){$('ok').checked=false;gate();show('welcome')}
+$('back').onclick=()=>{clearPhoto();reset()};
+addEventListener('pagehide',()=>{clearPhoto();reset()});
+fetchCelebs();
+</script>
+</body>
+</html>
