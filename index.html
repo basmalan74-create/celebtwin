@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Who’s Your Celeb Twin?</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https://upload.wikimedia.org; media-src blob: mediastream:; connect-src https://cdn.jsdelivr.net https://en.wikipedia.org https://commons.wikimedia.org">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src blob: https:; media-src blob: mediastream:; connect-src https://cdn.jsdelivr.net https://en.wikipedia.org https://commons.wikimedia.org">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#09050f;--panel:#1b1029;--purple:#7b3fe4;--gold:#e6c98a;--text:#f6f0ff;--dim:#bcaed3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -105,7 +105,7 @@ const PLACE={E:/egypt/i,A:/egypt|palestin|jordan|syria|leban|iraq|saudi|emirat|k
 // A picture is used only if Wikipedia's own description fits the category.
 const fits=(p,d)=>(p.g==='C'?SCI:JOBS).test(d)&&(!PLACE[p.g]||PLACE[p.g].test(d));
 const chunks=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
-let celebs=[],job=0,why='';
+let celebs=[],job=0,why='',bad='';
 addEventListener('securitypolicyviolation',e=>why='blocked: '+e.blockedURI);
 const norm=s=>s.replace(/_/g,' ');
 async function api(host,q){
@@ -152,7 +152,7 @@ async function fetchCelebs(){
         try{
           const img=await load(i.thumburl);
           celebs.push({...p,src:i.thumburl,page:i.descriptionurl,vector:await one(img),credit:(text(m.Artist&&m.Artist.value)||'See source')+', '+text(m.LicenseShortName&&m.LicenseShortName.value)});
-        }catch(e){why='image failed ('+e.name+')'}
+        }catch(e){bad=bad||i.thumburl;if(!why.startsWith('blocked'))why='image failed ('+e.name+')'}
       }));
       const failed=k+1-celebs.length;
       $('load').textContent='Loaded '+celebs.length+', failed '+failed+', of '+todo.length+' pictures. Opened from '+location.protocol+'//';
@@ -162,6 +162,7 @@ async function fetchCelebs(){
   const missed=P.filter(p=>!celebs.some(c=>c.name===p.name)).map(p=>p.name);
   $('skipped').textContent=missed.join(', ');$('more').hidden=celebs.length<3;
   $('load').textContent=celebs.length<3?'Couldn’t load celebrity photos. Version 3. Step '+step+'. Reason: '+(why||'too few pictures found')+'. Page opened from: '+location.protocol+'//'+location.host:celebs.length+' celebrities ready, '+missed.length+' skipped';
+  if(celebs.length<3&&bad){const a=document.createElement('a');a.href=bad;a.target='_blank';a.textContent=' Test picture link (Version 4)';a.style.color='var(--gold)';$('load').append(a)}
   gate();
 }
 async function one(img){const f=await faces(img);if(f.length!==1)throw new DOMException('','NoSingleFace');return f[0].descriptor}
